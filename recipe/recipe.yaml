@@ -2,7 +2,7 @@ schema_version: 1
 
 context:
   version: "0.3.34"
-  build_number: 2
+  build_number: 3
   next_version: "0.3.35"
 
 recipe:
@@ -22,6 +22,10 @@ source:
     - if: win and arm64
       # Avoid invoking GCC-only -dumpversion when CMake selected clang-cl.
       then: patches/0003-fix-cmake-compiler-version-check.patch
+    - if: win
+      # Backport of https://github.com/OpenMathLib/OpenBLAS/pull/6014 (merged after 0.3.34):
+      # avoids a crash on AMD Zen 4/5 when building with NO_AVX512.
+      then: patches/0004-avoid-L3-based-GEMM-block-resizing-with-NO_AVX512.patch
 
 build:
   number: ${{ build_number }}
